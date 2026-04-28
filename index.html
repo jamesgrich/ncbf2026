@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f1923">
+<meta name="description" content="Norwich Craft Beer Festival 2026 — build your tasting list">
+<title>NCBF 2026 🍺</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1923;--card:#1c2b3a;--card2:#162233;
+  --pink:#e91e8c;--teal:#00c896;
+  --text:#fff;--sub:#7a8fa6;--tried:#4caf50;--border:#2a3d52;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+
+/* ── HEADER ── */
+header{
+  background:linear-gradient(160deg,#0f1923 60%,#1a2840);
+  padding:max(1rem,env(safe-area-inset-top)) 1rem 0;
+  flex-shrink:0;box-shadow:0 2px 20px rgba(0,0,0,.5);
+}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+h1{font-size:1.1rem;font-weight:900;letter-spacing:.04em;color:var(--pink)}
+.stats{font-size:.72rem;color:var(--sub);margin-top:.1rem}
+.tabs{display:flex}
+.tab{flex:1;padding:.65rem;text-align:center;font-size:.85rem;font-weight:700;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab.active{color:var(--pink);border-bottom-color:var(--pink)}
+
+/* ── SCROLLABLE CONTENT ── */
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+
+/* ── DISCOVER CONTROLS ── */
+.controls{padding:.75rem 1rem .5rem;background:var(--bg);position:sticky;top:0;z-index:50}
+.search-wrap{position:relative}
+.search-input{
+  width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;
+  padding:.6rem 2.5rem .6rem 1rem;color:var(--text);font-size:.9rem
+}
+.search-input::placeholder{color:var(--sub)}
+.search-input:focus{outline:none;border-color:var(--pink)}
+.search-clear{
+  position:absolute;right:.75rem;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--sub);font-size:1rem;cursor:pointer;
+  display:none;padding:.25rem
+}
+.filters{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;padding-top:.5rem}
+.filters::-webkit-scrollbar{display:none}
+.chip{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:.3rem .8rem;font-size:.75rem;white-space:nowrap;cursor:pointer;
+  transition:all .15s;color:var(--sub);flex-shrink:0
+}
+.chip.active{background:var(--pink);border-color:var(--pink);color:#fff}
+
+/* ── BEER GRID ── */
+#discover-list{padding:.25rem 1rem 1.5rem}
+.brewery-hdr{
+  font-size:.68rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--teal);padding:1.1rem 0 .45rem;border-bottom:1px solid var(--border);margin-bottom:.45rem
+}
+.beer-card{
+  background:var(--card);border-radius:12px;padding:.7rem .9rem;margin-bottom:.45rem;
+  border:1px solid var(--border);display:flex;align-items:center;gap:.75rem;
+  border-left:3px solid transparent;transition:border-left-color .2s
+}
+.beer-card.is-listed{border-left-color:var(--pink)}
+.beer-card.is-tried{border-left-color:var(--tried)}
+.beer-info{flex:1;min-width:0}
+.beer-name{font-size:.9rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.beer-sub{font-size:.75rem;color:var(--sub);margin-top:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge-row{display:flex;gap:.3rem;flex-wrap:wrap;margin-top:.3rem}
+.badge{font-size:.62rem;padding:.1rem .38rem;border-radius:4px;border:1px solid var(--border);color:var(--sub)}
+.badge.gf{color:#4caf50;border-color:#4caf50}
+.badge.h{color:#ff9800;border-color:#ff9800}
+.badge.l{color:#ce93d8;border-color:#ce93d8}
+.badge.cask{color:#ff6b35;border-color:#ff6b35}
+.badge.collab{color:var(--teal);border-color:var(--teal)}
+.abv{color:var(--pink);font-weight:700}
+.tried-pill{color:var(--tried);font-size:.68rem;font-weight:700}
+
+.btn-add{
+  width:34px;height:34px;border-radius:50%;border:2px solid var(--border);
+  background:transparent;color:var(--sub);font-size:1.15rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0
+}
+.btn-add.on{background:var(--pink);border-color:var(--pink);color:#fff}
+
+/* ── MY LIST ── */
+#mylist-wrap{padding:.75rem 1rem 1.5rem}
+.list-summary{font-size:.78rem;color:var(--sub);margin-bottom:.85rem}
+
+.lcard{background:var(--card);border-radius:14px;margin-bottom:.85rem;border:1px solid var(--border);border-left:3px solid var(--pink);overflow:hidden}
+.lcard.tried{border-left-color:var(--tried)}
+.lcard-top{display:flex;align-items:flex-start;gap:.75rem;padding:.8rem .9rem}
+.lcard-info{flex:1;min-width:0}
+.lcard-brewery{font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.07em;color:var(--teal)}
+.lcard-name{font-size:1rem;font-weight:700;margin:.1rem 0}
+.lcard-meta{font-size:.75rem;color:var(--sub)}
+.lcard-btns{display:flex;flex-direction:column;gap:.4rem;align-items:flex-end;flex-shrink:0}
+.btn-tried{
+  padding:.38rem .7rem;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;
+  border:1px solid var(--border);background:var(--card2);color:var(--sub);transition:all .15s;white-space:nowrap
+}
+.btn-tried.on{background:var(--tried);border-color:var(--tried);color:#fff}
+.btn-x{
+  width:28px;height:28px;border-radius:50%;border:1px solid var(--border);
+  background:transparent;color:var(--sub);font-size:.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center
+}
+
+.ratings-box{padding:.5rem .9rem .7rem;border-top:1px solid var(--border);background:var(--card2)}
+.rrow{display:flex;align-items:center;margin-bottom:.35rem}
+.rlabel{font-size:.75rem;color:var(--sub);width:100px;flex-shrink:0}
+.stars{display:flex;gap:.15rem}
+.star{font-size:1.05rem;cursor:pointer;line-height:1;color:var(--border);transition:color .1s}
+.star.on{color:#ffc107}
+.star:active{transform:scale(1.25)}
+
+.note-row{margin-top:.5rem}
+.note-area{
+  width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;
+  padding:.5rem .7rem;color:var(--text);font-size:.82rem;resize:none;height:58px;
+  font-family:inherit;transition:border-color .2s
+}
+.note-area:focus{outline:none;border-color:var(--pink)}
+.note-area::placeholder{color:var(--sub)}
+
+.lcard-foot{display:flex;gap:.5rem;padding:.6rem .9rem;border-top:1px solid var(--border)}
+.btn-untappd{
+  display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .85rem;
+  border-radius:8px;background:#ffc107;color:#111;font-size:.78rem;font-weight:700;
+  text-decoration:none;border:none;cursor:pointer
+}
+.btn-untappd-wrap{text-decoration:none}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3.5rem 1rem;color:var(--sub)}
+.empty-icon{font-size:2.8rem;margin-bottom:.85rem}
+.empty h3{color:var(--text);font-size:1rem;margin-bottom:.4rem}
+.empty p{font-size:.83rem}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(1.2rem + env(safe-area-inset-bottom));left:50%;
+  transform:translateX(-50%) translateY(90px);
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:.55rem 1.2rem;font-size:.83rem;z-index:500;
+  white-space:nowrap;transition:transform .3s;pointer-events:none
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── HIDDEN ── */
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-row">
+    <div>
+      <h1>🍺 Norwich Craft Beer Festival</h1>
+      <div class="stats" id="stats">Loading…</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="tab-discover" onclick="switchTab('discover')">Discover</div>
+    <div class="tab" id="tab-mylist" onclick="switchTab('mylist')">My List <span id="list-badge"></span></div>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- DISCOVER VIEW -->
+  <div id="discover-view">
+    <div class="controls">
+      <div class="search-wrap">
+        <input class="search-input" type="search" id="search" placeholder="Search beers, styles, breweries…" oninput="onSearch()" autocomplete="off">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+      </div>
+      <div class="filters" id="filters">
+        <div class="chip active" data-f="" onclick="setFilter(this,'')">All</div>
+        <div class="chip" data-f="ipa" onclick="setFilter(this,'ipa')">IPA</div>
+        <div class="chip" data-f="pale" onclick="setFilter(this,'pale')">Pale</div>
+        <div class="chip" data-f="sour" onclick="setFilter(this,'sour')">Sour</div>
+        <div class="chip" data-f="stout" onclick="setFilter(this,'stout')">Stout</div>
+        <div class="chip" data-f="lager" onclick="setFilter(this,'lager')">Lager</div>
+        <div class="chip" data-f="wheat" onclick="setFilter(this,'wheat')">Wheat/Belgian</div>
+        <div class="chip" data-f="barrel" onclick="setFilter(this,'barrel')">Barrel Aged</div>
+        <div class="chip" data-f="cask" onclick="setFilter(this,'cask')">Cask</div>
+        <div class="chip" data-f="collab" onclick="setFilter(this,'collab')">Collabs</div>
+      </div>
+    </div>
+    <div id="discover-list"></div>
+  </div>
+
+  <!-- MY LIST VIEW -->
+  <div id="mylist-view" class="hidden">
+    <div id="mylist-wrap"></div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────
+const BEERS = [
+  // ALL DAY BREWING
+  {id:1,  b:"All Day Brewing",      n:"Lout",                           s:"Spelt Lager",                      abv:4.7, t:[]},
+  {id:2,  b:"All Day Brewing",      n:"Big Rig",                        s:"West Coast IPA",                   abv:7.5, t:[]},
+  {id:3,  b:"All Day Brewing",      n:"Condor",                         s:"Export Biscuit Brown",             abv:7.6, t:[]},
+  // AMPERSAND
+  {id:4,  b:"Ampersand",            n:"Jammy Dodger Sour",              s:"Pastry Sour",                      abv:5.7, t:["collab"], co:"NCBF Collab"},
+  {id:5,  b:"Ampersand",            n:"Seeing Dopple",                  s:"Dopplebock",                       abv:7.0, t:["collab"], co:"Three Blind Mice Collab"},
+  {id:6,  b:"Ampersand",            n:"Affogato",                       s:"Coffee Stout",                     abv:6.0, t:["collab"], co:"Strangers Coffee Collab"},
+  {id:7,  b:"Ampersand",            n:"Peach Feld",                     s:"Peach Sour",                       abv:5.0, t:[]},
+  {id:8,  b:"Ampersand",            n:"Mango Madness",                  s:"Mango Mix Ferm Sour",              abv:5.5, t:[]},
+  {id:9,  b:"Ampersand",            n:"Field Capacity",                 s:"NEIPA",                            abv:6.0, t:[]},
+  {id:10, b:"Ampersand",            n:"Experiments in Evil",            s:"Barrel Aged Imperial Stout",       abv:10.5,t:[], note:"Whiskey Barrel"},
+  {id:11, b:"Ampersand",            n:"Golden Promise",                 s:"Citra Lager",                      abv:4.2, t:[]},
+  // ARTEFACT
+  {id:12, b:"Artefact",             n:"Kviek Black IPA",                s:"Black IPA",                        abv:6.5, t:[]},
+  {id:13, b:"Artefact",             n:"Spring NEPA",                    s:"New England Pale Ale",             abv:3.8, t:[]},
+  {id:14, b:"Artefact",             n:"Raspberry Sour",                 s:"Raspberry & Hibiscus Sour",        abv:4.6, t:[]},
+  {id:15, b:"Artefact",             n:"Cascading Pils",                 s:"Pilsner",                          abv:3.4, t:[]},
+  // BANG THE ELEPHANT
+  {id:16, b:"Bang the Elephant",    n:"OSR",                            s:"Nitro Stout",                      abv:4.3, t:[]},
+  {id:17, b:"Bang the Elephant",    n:"Blue Steel",                     s:"Blue Raspberry Coconut Sour",      abv:5.0, t:[]},
+  {id:18, b:"Bang the Elephant",    n:"Rolling Stoned",                 s:"Peach & Apricot Vanilla Sour",     abv:4.8, t:[]},
+  {id:19, b:"Bang the Elephant",    n:"Doom Scroller",                  s:"New England Pale Ale",             abv:6.8, t:[]},
+  // BURNT MILL
+  {id:20, b:"Burnt Mill",           n:"Coastal Highway",                s:"West Coast IPA",                   abv:7.0, t:["gf","collab"], co:"Jeff Bagby Collab"},
+  {id:21, b:"Burnt Mill",           n:"Citra Frog",                     s:"Fresh Citra IPA",                  abv:6.0, t:[]},
+  {id:22, b:"Burnt Mill",           n:"Above and Below",                s:"American Brown",                   abv:4.6, t:["gf"]},
+  {id:23, b:"Burnt Mill",           n:"Rivers Edge",                    s:"Hazy Pale Ale",                    abv:4.4, t:["gf"]},
+  // BULLHOUSE
+  {id:24, b:"Bullhouse",            n:"Budgie Smuggler",                s:"Sour Pale",                        abv:4.5, t:[]},
+  {id:25, b:"Bullhouse",            n:"Suds",                           s:"DDH Pale Ale",                     abv:4.5, t:[]},
+  {id:26, b:"Bullhouse",            n:"The Vibe",                       s:"New England Pale Ale",             abv:4.5, t:[]},
+  {id:27, b:"Bullhouse",            n:"El Capitan",                     s:"Export Stout",                     abv:7.5, t:[]},
+  {id:28, b:"Bullhouse",            n:"Merc Bro",                       s:"New England IPA",                  abv:6.5, t:[]},
+  {id:29, b:"Bullhouse",            n:"Road Trippin'",                  s:"XPA",                              abv:4.0, t:[]},
+  // DURATION
+  {id:30, b:"Duration",             n:"Good Times",                     s:"American Light Lager",             abv:4.2, t:["gf"]},
+  {id:31, b:"Duration",             n:"Truck",                          s:"New England IPA",                  abv:6.0, t:[]},
+  {id:32, b:"Duration",             n:"Rocking Chair",                  s:"West Coast Pale",                  abv:4.3, t:["collab"], co:"Polly's Brew Co"},
+  {id:33, b:"Duration",             n:"Turtles All the Way Down",       s:"IPA",                              abv:5.5, t:[]},
+  // EMPEROR'S
+  {id:34, b:"Emperor's",            n:"Executor",                       s:"Coffee & Coconut Imperial Stout",  abv:12.6,t:["h"]},
+  {id:35, b:"Emperor's",            n:"Executor Barrel Aged",           s:"Coffee & Coconut Imperial Stout",  abv:14.2,t:["h"]},
+  {id:36, b:"Emperor's",            n:"Interceptor Barrel Aged",        s:"Rum Imperial Porter",              abv:14.3,t:["h"]},
+  // HOLY GOAT
+  {id:37, b:"Holy Goat",            n:"Super Scooper",                  s:"Hazy Pale",                        abv:5.2, t:[]},
+  {id:38, b:"Holy Goat",            n:"Sabra Cadabra Vol. 2",           s:"Vanilla Stout",                    abv:5.3, t:[]},
+  {id:39, b:"Holy Goat",            n:"Spectral Lore",                  s:"Framboise Sour with Tayberries",   abv:5.2, t:[]},
+  {id:40, b:"Holy Goat",            n:"Heretic",                        s:"Barrel Aged Flanders Oud Bruin",   abv:7.5, t:[]},
+  {id:41, b:"Holy Goat",            n:"Limonata Sour",                  s:"Spanish Lemons Sour",              abv:5.4, t:[]},
+  {id:42, b:"Holy Goat",            n:"Totem of Skulls",                s:"Morello Cherries Golden Sour",     abv:5.7, t:[]},
+  // KASTEEL
+  {id:43, b:"Kasteel",              n:"Rouge",                          s:"Belgian Cherry Beer",              abv:7.0, t:[]},
+  {id:44, b:"Kasteel",              n:"Tropical",                       s:"Belgian Fruit Beer",               abv:7.0, t:[]},
+  // PIXIE
+  {id:45, b:"Pixie",                n:"Pixie Pils",                     s:"Norsk Pilsner",                    abv:4.5, t:[]},
+  {id:46, b:"Pixie",                n:"Sticky End",                     s:"NEIPA",                            abv:6.5, t:[]},
+  {id:47, b:"Pixie",                n:"Incognito",                      s:"Imperial Stout",                   abv:10.5,t:[]},
+  // RADIO CITY
+  {id:48, b:"Radio City",           n:"Lust",                           s:"Strawberry Vanilla Pastry Sour",   abv:6.0, t:["collab"], co:"Black Iris Brewery"},
+  {id:49, b:"Radio City",           n:"Gluttony",                       s:"Imperial Stout",                   abv:8.4, t:["collab"], co:"Vibrant Forest"},
+  {id:50, b:"Radio City",           n:"Greed",                          s:"DIPA",                             abv:8.0, t:["collab"], co:"Brew York"},
+  {id:51, b:"Radio City",           n:"Sloth",                          s:"Hazy Pale",                        abv:4.8, t:["collab"], co:"Abyss"},
+  {id:52, b:"Radio City",           n:"Wrath",                          s:"Southern Hemisphere IPA",          abv:7.0, t:["collab"], co:"Ampersand"},
+  {id:53, b:"Radio City",           n:"Envy",                           s:"New England IPA",                  abv:6.0, t:["collab"], co:"Sureshot"},
+  {id:54, b:"Radio City",           n:"Pride",                          s:"New Zealand West Coast",           abv:5.6, t:["collab"], co:"Elusive"},
+  // THREE BLIND MICE
+  {id:55, b:"Three Blind Mice",     n:"Rabbits on the Perimeter",       s:"Hazy Pale",                        abv:4.2, t:[]},
+  {id:56, b:"Three Blind Mice",     n:"Buggagnaut",                     s:"New England IPA",                  abv:5.0, t:[]},
+  {id:57, b:"Three Blind Mice",     n:"Foamy Dome",                     s:"Helles Lager",                     abv:4.4, t:[]},
+  {id:58, b:"Three Blind Mice",     n:"Beyond the Ditches",             s:"New England IPA",                  abv:6.0, t:[]},
+  {id:59, b:"Three Blind Mice",     n:"Pull Your Pants Up",             s:"West Coast IPA",                   abv:4.8, t:[]},
+  {id:60, b:"Three Blind Mice",     n:"Beetle in a Box",                s:"Southern Hemisphere IPA",          abv:5.0, t:[]},
+  // TWO FLINTS
+  {id:61, b:"Two Flints",           n:"Big Dan",                        s:"DIPA",                             abv:8.0, t:[]},
+  {id:62, b:"Two Flints",           n:"Settle Down",                    s:"New Zealand Pilsner",              abv:5.0, t:[]},
+  {id:63, b:"Two Flints",           n:"Night Drive",                    s:"Hazy Pale",                        abv:5.5, t:[]},
+  {id:64, b:"Two Flints",           n:"Santiago",                       s:"Hazy Pale",                        abv:3.8, t:[]},
+  // PAULANER
+  {id:65, b:"Paulaner",             n:"Münchner Hell",                  s:"Bavarian Lager",                   abv:4.9, t:[]},
+  {id:66, b:"Paulaner",             n:"Weissbier",                      s:"Wheat Beer",                       abv:5.5, t:[]},
+  {id:67, b:"Paulaner",             n:"Weissbier Dunkel",               s:"Dunkelweizen",                     abv:5.3, t:[]},
+  {id:68, b:"Paulaner",             n:"Ur Dunkel",                      s:"Munich Dunkel",                    abv:5.0, t:[]},
+  // MOUNT ST BERNARD ABBEY
+  {id:69, b:"Mount St Bernard Abbey", n:"Tynt Meadow",                  s:"English Trappist Ale",             abv:7.4, t:[]},
+  // SCHOFFERHOFER
+  {id:70, b:"Schofferhofer",        n:"Schofferhofer Spritz",           s:"Grapefruit Hefeweiss",             abv:2.5, t:[]},
+  // AYINGER
+  {id:71, b:"Ayinger",              n:"Kellerbier",                     s:"Unfiltered Lager",                 abv:4.9, t:[]},
+  // CASK BAR
+  {id:72, b:"Cask Bar",             n:"Condor",                         s:"Export Biscuit Brown — All Day Brewing", abv:7.6, t:["cask"]},
+  {id:73, b:"Cask Bar",             n:"Saddle",                         s:"West Coast Pale — Duration",       abv:4.8, t:["cask"]},
+  {id:74, b:"Cask Bar",             n:"Beyond the Furs",                s:"West Coast Pale — Burnt Mill",     abv:4.3, t:["cask"]},
+  {id:75, b:"Cask Bar",             n:"Old Brown Mouse",                s:"Best Bitter — Three Blind Mice",   abv:4.2, t:["cask"]},
+  {id:76, b:"Cask Bar",             n:"Pinioneer",                      s:"Mild — Owl Winter",                abv:3.0, t:["cask"]},
+  {id:77, b:"Cask Bar",             n:"Spiral Stout",                   s:"Stout — Boudicca",                 abv:4.6, t:["cask"]},
+];
+
+// ─── STYLE → FILTER CATEGORY ─────────────────────────────
+function cat(s){
+  const l=s.toLowerCase();
+  if(/\bipa\b|india pale/.test(l)) return 'ipa';
+  if(/barrel.aged|oud.bru|flanders/.test(l)) return 'barrel';
+  if(/stout|porter/.test(l)) return 'stout';
+  if(/sour|gose|framboise|berliner|lambic/.test(l)) return 'sour';
+  if(/lager|pilsner|pils|helles|dunkel|kellerbier/.test(l)) return 'lager';
+  if(/wheat|weiss|weizen|hefeweiss|belgian/.test(l)) return 'wheat';
+  if(/pale|xpa|ddh/.test(l)) return 'pale';
+  return '';
+}
+
+// ─── STATE ────────────────────────────────────────────────
+const KEY='ncbf2026';
+let S={list:[],tried:[],ratings:{}};
+
+function loadS(){
+  try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+  S.list=S.list||[];S.tried=S.tried||[];S.ratings=S.ratings||{};
+}
+function saveS(){localStorage.setItem(KEY,JSON.stringify(S));updateHdr()}
+
+function inList(id){return S.list.includes(id)}
+function inTried(id){return S.tried.includes(id)}
+
+function toggleList(id){
+  if(inList(id)){S.list=S.list.filter(x=>x!==id);toast('Removed from list')}
+  else{S.list.push(id);toast('Added to your list 🍺')}
+  saveS();renderDiscover();
+}
+
+function toggleTried(id){
+  if(inTried(id)){
+    S.tried=S.tried.filter(x=>x!==id);
+    saveS();renderMyList();
+  } else {
+    S.tried.push(id);
+    saveS();renderMyList();
+    toast('Nice! Rate it below ⭐');
+  }
+}
+
+function removeBeer(id){
+  S.list=S.list.filter(x=>x!==id);
+  S.tried=S.tried.filter(x=>x!==id);
+  delete S.ratings[id];
+  saveS();renderMyList();toast('Removed');
+}
+
+function setStarRating(id,key,val){
+  if(!S.ratings[id])S.ratings[id]={};
+  S.ratings[id][key]=val;
+  saveS();
+  // update stars visually without full re-render
+  document.querySelectorAll(`.star[data-id="${id}"][data-k="${key}"]`).forEach((el,i)=>{
+    el.classList.toggle('on',i<val);
+  });
+}
+
+function saveNote(id){
+  const el=document.getElementById(`note-${id}`);
+  if(!el)return;
+  if(!S.ratings[id])S.ratings[id]={};
+  S.ratings[id].note=el.value;
+  saveS();
+}
+
+// ─── HEADER ───────────────────────────────────────────────
+function updateHdr(){
+  document.getElementById('stats').textContent=
+    `${BEERS.length} beers · ${S.list.length} on list · ${S.tried.length} tried`;
+  const n=S.list.length;
+  document.getElementById('list-badge').textContent=n?`(${n})`:'';
+}
+
+// ─── TAB SWITCHING ────────────────────────────────────────
+let activeTab='discover';
+function switchTab(t){
+  activeTab=t;
+  document.getElementById('tab-discover').classList.toggle('active',t==='discover');
+  document.getElementById('tab-mylist').classList.toggle('active',t==='mylist');
+  document.getElementById('discover-view').classList.toggle('hidden',t!=='discover');
+  document.getElementById('mylist-view').classList.toggle('hidden',t!=='mylist');
+  if(t==='mylist')renderMyList();
+}
+
+// ─── DISCOVER ─────────────────────────────────────────────
+let activeFilter='';
+
+function setFilter(el,f){
+  activeFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderDiscover();
+}
+function onSearch(){
+  document.getElementById('search-clear').style.display=
+    document.getElementById('search').value?'block':'none';
+  renderDiscover();
+}
+function clearSearch(){
+  document.getElementById('search').value='';
+  document.getElementById('search-clear').style.display='none';
+  renderDiscover();
+}
+
+function renderDiscover(){
+  const q=document.getElementById('search').value.toLowerCase().trim();
+  const f=activeFilter;
+
+  const filtered=BEERS.filter(b=>{
+    const mq=!q||b.n.toLowerCase().includes(q)||b.b.toLowerCase().includes(q)||b.s.toLowerCase().includes(q);
+    let mf=true;
+    if(f==='collab') mf=b.t.includes('collab');
+    else if(f==='cask') mf=b.t.includes('cask');
+    else if(f) mf=cat(b.s)===f;
+    return mq&&mf;
+  });
+
+  const grps={};
+  filtered.forEach(b=>{if(!grps[b.b])grps[b.b]=[];grps[b.b].push(b)});
+
+  const el=document.getElementById('discover-list');
+  if(!filtered.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">🔍</div><h3>No beers found</h3><p>Try a different search or filter</p></div>';
+    return;
+  }
+
+  let html='';
+  Object.keys(grps).forEach(brew=>{
+    html+=`<div class="brewery-hdr">${brew}</div>`;
+    grps[brew].forEach(b=>{
+      const listed=inList(b.id),tried=inTried(b.id);
+      let badges='';
+      if(b.t.includes('gf'))badges+='<span class="badge gf">GF</span>';
+      if(b.t.includes('h'))badges+='<span class="badge h">🍯 Honey</span>';
+      if(b.t.includes('l'))badges+='<span class="badge l">Lactose</span>';
+      if(b.t.includes('cask'))badges+='<span class="badge cask">Cask</span>';
+      if(b.t.includes('collab')&&b.co)badges+=`<span class="badge collab">${b.co}</span>`;
+      if(b.note)badges+=`<span class="badge">${b.note}</span>`;
+      const cls=tried?'beer-card is-tried':listed?'beer-card is-listed':'beer-card';
+      html+=`<div class="${cls}">
+        <div class="beer-info">
+          <div class="beer-name">${b.n}</div>
+          <div class="beer-sub">${b.s} · <span class="abv">${b.abv}%</span>${tried?' · <span class="tried-pill">✓ Tried</span>':''}</div>
+          ${badges?`<div class="badge-row">${badges}</div>`:''}
+        </div>
+        <button class="btn-add${listed||tried?' on':''}" onclick="toggleList(${b.id})" title="${listed?'Remove':'Add to list'}">${listed||tried?'✓':'+'}</button>
+      </div>`;
+    });
+  });
+  el.innerHTML=html;
+}
+
+// ─── MY LIST ──────────────────────────────────────────────
+const METRICS=[
+  {k:'hoppiness', label:'🌿 Hoppiness'},
+  {k:'fruitiness',label:'🍑 Fruitiness'},
+  {k:'bitterness',label:'☕ Bitterness'},
+  {k:'sweetness', label:'🍯 Sweetness'},
+  {k:'body',      label:'💪 Body'},
+  {k:'overall',   label:'⭐ Overall'},
+];
+
+function renderMyList(){
+  const el=document.getElementById('mylist-wrap');
+  if(!S.list.length){
+    el.innerHTML='<div class="empty"><div class="empty-icon">🍺</div><h3>Your list is empty</h3><p>Tap + on beers in Discover to start building your tasting list</p></div>';
+    return;
+  }
+
+  const beers=S.list.map(id=>BEERS.find(b=>b.id===id)).filter(Boolean);
+  const triedCount=S.tried.length;
+
+  let html=`<div class="list-summary">${beers.length} beer${beers.length!==1?'s':''} on your list · <span style="color:var(--tried)">${triedCount} tried</span> · <span style="color:var(--sub)">${beers.length-triedCount} to go</span></div>`;
+
+  // Sort: tried to bottom
+  const sorted=[...beers].sort((a,b)=>inTried(a.id)-inTried(b.id));
+
+  sorted.forEach(b=>{
+    const tried=inTried(b.id);
+    const r=S.ratings[b.id]||{};
+    const uq=encodeURIComponent(`${b.n} ${b.b}`);
+    const untappdUrl=`https://untappd.com/search?q=${uq}`;
+
+    html+=`<div class="lcard${tried?' tried':''}">
+      <div class="lcard-top">
+        <div class="lcard-info">
+          <div class="lcard-brewery">${b.b}</div>
+          <div class="lcard-name">${b.n}</div>
+          <div class="lcard-meta">${b.s} · <span style="color:var(--pink)">${b.abv}%</span></div>
+        </div>
+        <div class="lcard-btns">
+          <button class="btn-tried${tried?' on':''}" onclick="toggleTried(${b.id})">${tried?'✓ Tried':'Mark Tried'}</button>
+          <button class="btn-x" onclick="removeBeer(${b.id})" title="Remove">✕</button>
+        </div>
+      </div>`;
+
+    if(tried){
+      html+=`<div class="ratings-box">`;
+      METRICS.forEach(m=>{
+        const val=r[m.k]||0;
+        html+=`<div class="rrow"><div class="rlabel">${m.label}</div><div class="stars">`;
+        for(let i=1;i<=5;i++){
+          html+=`<span class="star${i<=val?' on':''}" data-id="${b.id}" data-k="${m.k}" onclick="setStarRating(${b.id},'${m.k}',${i})">★</span>`;
+        }
+        html+=`</div></div>`;
+      });
+      html+=`<div class="note-row"><textarea class="note-area" id="note-${b.id}" placeholder="Tasting notes…" oninput="saveNote(${b.id})">${r.note||''}</textarea></div>`;
+      html+=`</div>`;
+    }
+
+    html+=`<div class="lcard-foot">
+      <a class="btn-untappd-wrap" href="${untappdUrl}" target="_blank" rel="noopener">
+        <button class="btn-untappd">🍺 Check in on Untappd</button>
+      </a>
+    </div>`;
+
+    html+=`</div>`;
+  });
+
+  el.innerHTML=html;
+}
+
+// ─── TOAST ────────────────────────────────────────────────
+let toastT;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+loadS();updateHdr();renderDiscover();
+</script>
+</body>
+</html>
